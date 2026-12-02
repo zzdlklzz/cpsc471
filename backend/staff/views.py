@@ -160,3 +160,28 @@ def shelter_placements(request, shelter_id):
             placements.append({**placement, 'registration_status': row['status'],
                                **{k: row[k] for k in ('household', 'event', 'contact', 'participants', 'participant_count')}})
     return JsonResponse({'shelter': shelter, 'view': view, 'placements': placements})
+
+
+@staff_required
+@require_http_methods(["GET"])
+def shelters(request):
+    from registrations.capacity import shelter_overview, eligible_shelters
+    from core.models import Staff
+
+    filters = _read_id_filters(request, ('transfer_registration_id',))
+    if filters is None:
+        return api_error(400, "Use a positive integer registration ID.")
+    registration_id = filters.get('transfer_registration_id')
+    if registration_id is None:
+        rows = shelter_overview()
+    else:
+        registrations = registration_overview(registration_id=registration_id)
+        if not registrations:
+            return api_error(404, "This registration was not found.")
+        registration = registrations[0]
+        current = registration['current_placement']
+        if not current or current['status'] != 'Arrived' or registration['participant_count'] < 1:
+            return api_error(409, "Transfers require a current arrived group.")
+        rows = eligible_shelters(registration['participant_count'], current['shelter']['shelter_id'])
+    staff = list(Staff.objects.order_by('name', 'staff_id').values('staff_id', 'name'))
+    return JsonResponse({'shelters': rows, 'staff': staff})

@@ -5,6 +5,7 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 
 from core.auth_helpers import api_error, household_required, read_json
+from .capacity import eligible_shelters, shelter_capacity, is_eligible, recalculate_availability
 
 @household_required
 @require_http_methods(["GET"])
@@ -165,36 +166,10 @@ def shelter_list(request):
     if group_size < 1:
         return api_error(400, "Choose at least one household member.")
 
-    with connection.cursor() as cursor:
-        cursor.execute(
-            """
-            SELECT shelter_id, name, address, available_spaces
-            FROM SHELTER
-            WHERE operating_status = 'Open'
-              AND available_spaces >= %s
-              AND EXISTS (
-                  SELECT 1
-                  FROM MANAGES
-                  WHERE MANAGES.shelter_id = SHELTER.shelter_id
-              )
-            ORDER BY name, shelter_id
-            """,
-            [group_size],
-        )
-        rows = cursor.fetchall()
-
-    shelters = []
-
-    for row in rows:
-        shelter = {
-            "shelter_id": row[0],
-            "name": row[1],
-            "address": row[2],
-            "available_spaces": row[3],
-        }
-        shelters.append(shelter)
-
-    return JsonResponse({"shelters": shelters})
+    rows = eligible_shelters(group_size)
+    return JsonResponse({"shelters": [
+        {key: row[key] for key in ('shelter_id', 'name', 'address', 'available_spaces')}
+        for row in rows]})
 
 @household_required
 @require_http_methods(["POST"])
@@ -339,47 +314,11 @@ def create_registration(request):
                         "Every participant must belong to your household.",
                     )
 
-            # Lock the shelter before checking capacity. Another booking
-            # must wait until this transaction finishes.
-            cursor.execute(
-                """
-                SELECT operating_status, available_spaces
-                FROM SHELTER
-                WHERE shelter_id = %s
-                FOR UPDATE
-                """,
-                [shelter_id],
-            )
-            shelter = cursor.fetchone()
-
+            shelter = shelter_capacity(shelter_id)
             if shelter is None:
                 return api_error(404, "This shelter was not found.")
-
-            if shelter[0].lower() != "open":
-                return api_error(409, "This shelter is no longer open.")
-
-            if shelter[1] < group_size:
-                return api_error(
-                    409,
-                    "This shelter no longer has enough available spaces. "
-                    "Search again.",
-                )
-
-            cursor.execute(
-                """
-                SELECT staff_id
-                FROM MANAGES
-                WHERE shelter_id = %s
-                FOR SHARE
-                """,
-                [shelter_id],
-            )
-
-            if cursor.fetchone() is None:
-                return api_error(
-                    409,
-                    "This shelter no longer has assigned staff.",
-                )
+            if not is_eligible(shelter, group_size):
+                return api_error(409, "Choose an open, staffed shelter with enough available spaces.")
 
             # Validation is finished. Start saving the reservation.
             if registration_id is None:
@@ -431,14 +370,7 @@ def create_registration(request):
                 [registration_id, placement_no, "Reserved", shelter_id],
             )
 
-            cursor.execute(
-                """
-                UPDATE SHELTER
-                SET available_spaces = available_spaces - %s
-                WHERE shelter_id = %s
-                """,
-                [group_size, shelter_id],
-            )
+            recalculate_availability(shelter_id)
 
     return JsonResponse(
         {
@@ -586,21 +518,12 @@ def update_participants(request, registration_id):
             new_group_size = len(member_ids)
             extra_spaces_needed = new_group_size - old_group_size
 
-            cursor.execute(
-                """
-                SELECT available_spaces, capacity
-                FROM SHELTER
-                WHERE shelter_id = %s
-                FOR UPDATE
-                """,
-                [shelter_id],
-            )
-            shelter = cursor.fetchone()
+            shelter = shelter_capacity(shelter_id)
 
             if shelter is None:
                 return api_error(404, "This shelter was not found.")
 
-            updated_spaces = shelter[0] - extra_spaces_needed
+            updated_spaces = shelter['available_spaces'] - extra_spaces_needed
 
             if updated_spaces < 0:
                 return api_error(
@@ -609,7 +532,7 @@ def update_participants(request, registration_id):
                     "for the additional participants.",
                 )
 
-            if updated_spaces > shelter[1]:
+            if updated_spaces > shelter['capacity']:
                 return api_error(
                     409,
                     "Shelter availability is inconsistent. Contact staff.",
@@ -636,14 +559,7 @@ def update_participants(request, registration_id):
                     [registration_id, member_id],
                 )
 
-            cursor.execute(
-                """
-                UPDATE SHELTER
-                SET available_spaces = %s
-                WHERE shelter_id = %s
-                """,
-                [updated_spaces, shelter_id],
-            )
+            recalculate_availability(shelter_id)
 
     return JsonResponse({
         "message": "Participants updated.",
@@ -746,23 +662,14 @@ def cancel_registration(request, registration_id):
             participants = cursor.fetchall()
             group_size = len(participants)
 
-            cursor.execute(
-                """
-                SELECT available_spaces, capacity
-                FROM SHELTER
-                WHERE shelter_id = %s
-                FOR UPDATE
-                """,
-                [shelter_id],
-            )
-            shelter = cursor.fetchone()
+            shelter = shelter_capacity(shelter_id)
 
             if shelter is None:
                 return api_error(404, "This shelter was not found.")
 
-            updated_spaces = shelter[0] + group_size
+            updated_spaces = shelter['available_spaces'] + group_size
 
-            if updated_spaces > shelter[1]:
+            if updated_spaces > shelter['capacity']:
                 return api_error(
                     409,
                     "Shelter availability is inconsistent. Contact staff.",
@@ -788,14 +695,7 @@ def cancel_registration(request, registration_id):
                 ["Cancelled", registration_id, placement_no],
             )
 
-            cursor.execute(
-                """
-                UPDATE SHELTER
-                SET available_spaces = %s
-                WHERE shelter_id = %s
-                """,
-                [updated_spaces, shelter_id],
-            )
+            recalculate_availability(shelter_id)
 
     return JsonResponse({
         "message": "Your reservation has been cancelled.",
