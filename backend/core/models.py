@@ -24,10 +24,10 @@ class EvacuationZone(models.Model):
 
 class Household(models.Model):
     household_id = models.AutoField(primary_key=True)
-    street = models.CharField(max_length=255)
-    city = models.CharField(max_length=100)
-    province = models.CharField(max_length=100)
-    postal_code = models.CharField(max_length=20)
+    street = models.CharField(max_length=100)
+    city = models.CharField(max_length=60)
+    province = models.CharField(max_length=30)
+    postal_code = models.CharField(max_length=10)
     zone = models.ForeignKey(EvacuationZone, db_column="zone_id", on_delete=models.DO_NOTHING)
 
     class Meta:
@@ -37,10 +37,10 @@ class Household(models.Model):
 
 class HouseholdMember(models.Model):
     member_id = models.AutoField(primary_key=True)
-    first_name = models.CharField(max_length=100)
-    last_name = models.CharField(max_length=100)
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
     date_of_birth = models.DateField()
-    phone_number = models.CharField(max_length=30, null=True, blank=True)
+    phone_number = models.CharField(max_length=20, null=True, blank=True)
     household = models.ForeignKey(
         Household, db_column="household_id", on_delete=models.DO_NOTHING, related_name="members"
     )
@@ -56,7 +56,7 @@ class AccountHolder(models.Model):
         HouseholdMember, db_column="member_id", primary_key=True,
         on_delete=models.DO_NOTHING, related_name="account",
     )
-    login_email = models.CharField(max_length=254, unique=True)
+    login_email = models.CharField(max_length=100, unique=True)
     password_hash = models.CharField(max_length=255)
 
     class Meta:

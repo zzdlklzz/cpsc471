@@ -389,7 +389,7 @@ def create_registration(request):
                         (status, household_id, event_id, submitter_id)
                     VALUES (%s, %s, %s, %s)
                     """,
-                    ["Reserved", household_id, event_id, submitter_id],
+                    ["Active", household_id, event_id, submitter_id],
                 )
                 registration_id = cursor.lastrowid
             else:
@@ -401,7 +401,7 @@ def create_registration(request):
                         submitted_at = CURRENT_TIMESTAMP
                     WHERE registration_id = %s
                     """,
-                    ["Reserved", submitter_id, registration_id],
+                    ["Active", submitter_id, registration_id],
                 )
 
                 cursor.execute(
@@ -502,7 +502,7 @@ def update_participants(request, registration_id):
             if registration is None:
                 return api_error(404, "This registration was not found.")
 
-            if registration[0].lower() != "reserved":
+            if registration[0].lower() != "active":
                 return api_error(
                     409,
                     "Participants can only be changed for a reserved registration.",
@@ -615,6 +615,8 @@ def update_participants(request, registration_id):
                     "Shelter availability is inconsistent. Contact staff.",
                 )
 
+            cursor.execute("UPDATE REGISTRATION SET submitter_id=%s WHERE registration_id=%s", [request.current_user["member_id"], registration_id])
+
             # All checks passed. Replace the participant list.
             cursor.execute(
                 """
@@ -687,7 +689,7 @@ def cancel_registration(request, registration_id):
             if registration[0].lower() == "cancelled":
                 return api_error(409, "This registration is already cancelled.")
 
-            if registration[0].lower() != "reserved":
+            if registration[0].lower() != "active":
                 return api_error(
                     409,
                     "Only a reserved registration can be cancelled.",
@@ -770,10 +772,10 @@ def cancel_registration(request, registration_id):
             cursor.execute(
                 """
                 UPDATE REGISTRATION
-                SET status = %s
+                SET status = %s, submitter_id = %s
                 WHERE registration_id = %s
                 """,
-                ["Cancelled", registration_id],
+                ["Cancelled", request.current_user["member_id"], registration_id],
             )
 
             cursor.execute(

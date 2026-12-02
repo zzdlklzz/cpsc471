@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { getHousehold } from "../api/household";
 import { getEvents } from "../api/notices";
 import type { EventSummary, Member } from "../types/api";
-import { createRegistration, getShelters, } from "../api/registrations";
+import { getRegistrations, createRegistration, getShelters, } from "../api/registrations";
 import type { Shelter } from "../types/registration";
 
 export default function RegisterShelterPage() {
@@ -47,6 +47,12 @@ async function confirmReservation() {
   setSaving(true);
 
   try {
+    const existing = (await getRegistrations()).registrations.find(r => r.event_id === Number(selectedEventId));
+    if (existing && existing.status !== "Cancelled") {
+      setReservationError("An existing registration is already present. Open My Shelter to edit participants or cancel it before choosing another shelter.");
+      return;
+    }
+    if (existing && !window.confirm("Reactivate your cancelled registration with these participants and shelter? Previous placement history will be kept.")) return;
     const response = await createRegistration({
       event_id: Number(selectedEventId),
       shelter_id: selectedShelterId,
@@ -226,7 +232,7 @@ async function confirmReservation() {
       <label key={member.member_id}>
         <input
           type="checkbox"
-          disabled={searching}
+          disabled={searching || saving || reservationSuccess !== ""}
           checked={selectedMemberIds.includes(member.member_id)}
           onChange={function changeMember(changeEvent) {
             setSelectedShelterId(null);
@@ -312,6 +318,7 @@ async function confirmReservation() {
 )}
         </div>
       )}
+      <a href="/shelter">View existing registrations in My Shelter</a>
       {reservationError && (
         <p role="alert">{reservationError}</p>
       )}

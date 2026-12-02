@@ -260,8 +260,6 @@ export default function RegistrationDetailsPage() {
   useEffect(function loadRegistration() {
     let cancelled = false;
 
-    setEditingParticipants(false);
-    setParticipantMessage("");
 
     async function fetchRegistration() {
       try {
@@ -348,7 +346,7 @@ export default function RegistrationDetailsPage() {
           <button
             type="button"
             disabled={ cancelling || cancellationMessage !== "" ||
-              details.registration.status.toLowerCase() !== "reserved" ||
+              details.registration.status.toLowerCase() !== "active" ||
               details.placements.length === 0 ||
               details.placements.some(function isUnavailable(placement) {
                 return placement.arrival_time !== null;
@@ -406,7 +404,7 @@ export default function RegistrationDetailsPage() {
             cancelling ||
             editingParticipants ||
             cancellationMessage !== "" ||
-            details.registration.status.toLowerCase() !== "reserved" ||
+            details.registration.status.toLowerCase() !== "active" ||
             details.placements.length === 0 ||
             details.placements.some(function hasCheckedIn(placement) {
               return placement.arrival_time !== null;
@@ -429,6 +427,10 @@ export default function RegistrationDetailsPage() {
         )}
       </div>
 
+      <div className="card">
+        <h2>Current placement</h2>
+        <p>{details.registration.status === "Active" && ["Reserved", "Arrived"].includes(details.placements.at(-1)?.status ?? "") ? `${details.placements.at(-1)?.shelter_name}: ${details.placements.at(-1)?.status}` : "No current placement"}</p>
+      </div>
       <div className="card">
         <h2>Placement History</h2>
 
