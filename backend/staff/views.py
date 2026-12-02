@@ -7,6 +7,7 @@ from django.views.decorators.http import require_http_methods
 from core.auth_helpers import api_error, get_current_user, read_json, set_current_user, staff_required
 from core.models import EmergencyEvent, EvacuationNotice, NoticeZone, Staff
 
+from .shelters import save_shelter, validate_shelter
 from .queries import event_overview, registration_overview, shelter_identity
 from .serializers import event_to_dict, notice_to_dict, validate_event, validate_notice
 
@@ -163,8 +164,10 @@ def shelter_placements(request, shelter_id):
 
 
 @staff_required
-@require_http_methods(["GET"])
+@require_http_methods(["GET", "POST"])
 def shelters(request):
+    if request.method == "POST":
+        return _write_shelter(request)
     from registrations.capacity import shelter_overview, eligible_shelters
     from core.models import Staff
 
@@ -185,3 +188,25 @@ def shelters(request):
         rows = eligible_shelters(registration['participant_count'], current['shelter']['shelter_id'])
     staff = list(Staff.objects.order_by('name', 'staff_id').values('staff_id', 'name'))
     return JsonResponse({'shelters': rows, 'staff': staff})
+
+
+def _write_shelter(request, shelter_id=None):
+    data = read_json(request)
+    if data is None:
+        return api_error(400, "Send JSON data.")
+    clean, errors = validate_shelter(data, partial=shelter_id is not None)
+    if errors:
+        return api_error(400, "Please correct the highlighted fields.", errors)
+    try:
+        result = save_shelter(clean, shelter_id)
+    except LookupError as exc:
+        return api_error(404, str(exc))
+    except ValueError as exc:
+        return api_error(409, str(exc))
+    return JsonResponse(result, status=201 if shelter_id is None else 200)
+
+
+@staff_required
+@require_http_methods(["PATCH"])
+def shelter_detail(request, shelter_id):
+    return _write_shelter(request, shelter_id)
