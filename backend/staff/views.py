@@ -237,3 +237,20 @@ def placement_check_in(request, registration_id, placement_no):
 @require_http_methods(['POST'])
 def placement_check_out(request, registration_id, placement_no):
     return _record_placement_action(request, registration_id, placement_no, arriving=False)
+
+
+@staff_required
+@require_http_methods(['POST'])
+def placement_cancel(request, registration_id, placement_no):
+    from registrations.cancellation import cancel_reservation
+
+    data = read_json(request)
+    if data is None or data:
+        return api_error(400, 'Send an empty JSON object.')
+    try:
+        cancel_reservation(registration_id, placement_no, request.current_user)
+    except LookupError as exc:
+        return api_error(404, str(exc))
+    except ValueError as exc:
+        return api_error(409, str(exc))
+    return JsonResponse(registration_overview(registration_id=registration_id)[0])
