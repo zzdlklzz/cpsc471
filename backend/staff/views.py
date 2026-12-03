@@ -210,3 +210,30 @@ def _write_shelter(request, shelter_id=None):
 @require_http_methods(["PATCH"])
 def shelter_detail(request, shelter_id):
     return _write_shelter(request, shelter_id)
+
+
+def _record_placement_action(request, registration_id, placement_no, *, arriving):
+    from .placements import record_arrival_or_departure
+
+    data = read_json(request)
+    if data is None or data:
+        return api_error(400, 'Send an empty JSON object; timestamps are recorded automatically.')
+    try:
+        result = record_arrival_or_departure(registration_id, placement_no, arriving=arriving)
+    except LookupError as exc:
+        return api_error(404, str(exc))
+    except ValueError as exc:
+        return api_error(409, str(exc))
+    return JsonResponse(result)
+
+
+@staff_required
+@require_http_methods(['POST'])
+def placement_check_in(request, registration_id, placement_no):
+    return _record_placement_action(request, registration_id, placement_no, arriving=True)
+
+
+@staff_required
+@require_http_methods(['POST'])
+def placement_check_out(request, registration_id, placement_no):
+    return _record_placement_action(request, registration_id, placement_no, arriving=False)
