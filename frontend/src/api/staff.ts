@@ -53,3 +53,6 @@ export interface ShelterOverview { shelters: StaffShelter[]; staff: StaffOption[
 export const getStaffShelters = () => api<ShelterOverview>("/staff/shelters");
 export const saveShelter = (data: ShelterInput, id?: number) =>
   api<StaffShelter>(id === undefined ? "/staff/shelters" : `/staff/shelters/${id}`, id === undefined ? "POST" : "PATCH", data);
+
+export const getTransferShelters = (registrationId: number) =>
+  api<ShelterOverview>(`/staff/shelters?transfer_registration_id=${registrationId}`);

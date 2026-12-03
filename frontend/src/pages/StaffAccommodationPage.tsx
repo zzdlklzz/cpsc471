@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import StaffTransferForm from "../components/StaffTransferForm";
 import { api } from "../api/client";
 import { filterRegistrations } from "../api/staffRegistrationFilters";
 import { getStaffEvents, type EventOverview, returnToLogin } from "../api/staff";
@@ -13,7 +14,7 @@ export default function StaffAccommodationPage() {
   const submitting = useRef(false);
   const [actionError, setActionError] = useState("");
   const [success, setSuccess] = useState("");
-  const [confirmation, setConfirmation] = useState<"cancel" | "check-out" | null>(null);
+  const [confirmation, setConfirmation] = useState<"cancel" | "check-out" | "transfer" | null>(null);
   const [events, setEvents] = useState<EventOverview[]>([]);
   const [eventsError, setEventsError] = useState("");
   const [eventsLoading, setEventsLoading] = useState(true);
@@ -54,7 +55,7 @@ export default function StaffAccommodationPage() {
   const visibleRows = filterRegistrations(rows, applied.status, applied.placement, applied.sort);
   function reset() { setConfirmation(null); setActionError(""); setSuccess(""); setLoading(true); setError(""); setDetail(null); setShelter(null); }
   function open(kind: "registration" | "shelter", id: number) { reset(); setSelection({ kind, id }); setView("reservations"); }
-  async function act(action: "check-in" | "cancel" | "check-out") {
+  async function act(action: "check-in" | "cancel" | "check-out" | "transfer", destinationId?: number) {
     if (submitting.current || !detail?.current_placement) return;
     submitting.current = true;
     setPending(true);
@@ -62,14 +63,14 @@ export default function StaffAccommodationPage() {
     setSuccess("");
     const current = detail.current_placement;
     try {
-      await api<Registration>(`/staff/registrations/${detail.registration_id}/placements/${current.placement_no}/${action}`, "POST", {});
+      await api<Registration>(`/staff/registrations/${detail.registration_id}/placements/${current.placement_no}/${action}`, "POST", action === "transfer" ? { destination_shelter_id: destinationId } : {});
       reset();
-      setSuccess(action === "check-in" ? "Arrival recorded." : action === "cancel" ? "Reservation cancelled." : "Departure recorded.");
+      setSuccess(action === "check-in" ? "Arrival recorded." : action === "cancel" ? "Reservation cancelled." : action === "transfer" ? "Transfer recorded. The destination is reserved; check in on arrival." : "Departure recorded.");
       setRetry(n => n + 1);
     } catch (err) {
       returnToLogin(err);
       setActionError(err instanceof Error ? err.message : "Unable to update placement.");
-      setConfirmation(null);
+      if (action !== "transfer") setConfirmation(null);
     } finally {
       submitting.current = false;
       setPending(false);
@@ -80,7 +81,7 @@ export default function StaffAccommodationPage() {
     !detail.placements.some(p => p.arrival_time !== null || ["Arrived", "Departed", "Transferred"].includes(p.status));
   function placement(p: Placement) { return <li key={`${p.registration_id}-${p.placement_no}`}>Placement {p.placement_no}: {p.status} — <button type="button" onClick={() => open("shelter", p.shelter.shelter_id)}>{p.shelter.name}</button><p>{p.shelter.address} · Created: {p.created_at} · Arrival: {p.arrival_time ?? "Not recorded"} · Departure: {p.departure_time ?? "Not recorded"}</p></li>; }
   function people(r: Registration) { return <><p>Contact: {r.contact ? `${r.contact.first_name} ${r.contact.last_name} · ${r.contact.phone_number ?? "No phone"} · ${r.contact.email ?? "No email"}` : "No contact recorded"}</p><p>Participants: {r.participant_count}</p><ul>{r.participants.map(p => <li key={p.member_id}>{p.first_name} {p.last_name} · {p.phone_number ?? "No phone"}</li>)}</ul></>; }
-  return <section className="accommodation"><h1>Accommodation</h1><p>Manage arrivals, pre-check-in cancellations and departures. View registrations and placement history.</p>
+  return <section className="accommodation"><h1>Accommodation</h1><p>Manage arrivals, transfers, pre-check-in cancellations and departures. View registrations and placement history.</p>
     <fieldset className="editor-fields" disabled={pending} aria-busy={pending}>
     <form className="card filters" onSubmit={e => { e.preventDefault(); reset(); setApplied({ status, placement: placementStatus, sort }); setSelection(null); setQuery(new URLSearchParams({ ...(event ? { event_id: event } : {}), ...(registration ? { registration_id: registration } : {}) }).toString()); setRetry(n => n + 1); }}>
       <label>Event<select value={event} disabled={eventsLoading || !!eventsError} onChange={e => setEvent(e.target.value)}><option value="">{eventsLoading ? "Loading events…" : "All events"}</option>{events.map(item => <option key={item.event_id} value={item.event_id}>{item.name} ({item.status})</option>)}</select></label>
@@ -99,9 +100,15 @@ export default function StaffAccommodationPage() {
         {current?.status === "Reserved" && <button onClick={() => act("check-in")}>{pending ? "Saving…" : "Check in"}</button>}
         {canCancel && <button className="secondary" onClick={() => setConfirmation("cancel")}>Cancel reservation</button>}
         {current?.status === "Arrived" && <button onClick={() => setConfirmation("check-out")}>{pending ? "Saving…" : "Check out"}</button>}
+        {current?.status === "Arrived" && <button className="secondary" onClick={() => { setActionError(""); setConfirmation("transfer"); }}>Transfer group</button>}
         <button className="secondary" onClick={() => { reset(); setRetry(n => n + 1); }}>Refresh details</button>
       </div>
-      {confirmation && <div className="card" role="group" aria-label="Confirm placement action"><p>{confirmation === "cancel" ? "Cancel this reservation for all participants? The household can explicitly reactivate it later." : "Record departure for all participants and release their spaces?"}</p><div className="actions"><button onClick={() => act(confirmation)}>{pending ? "Saving…" : confirmation === "cancel" ? "Confirm cancellation" : "Confirm checkout"}</button><button className="secondary" onClick={() => setConfirmation(null)}>Keep current placement</button></div></div>}
+      {confirmation && confirmation !== "transfer" && <div className="card" role="group" aria-label="Confirm placement action"><p>{confirmation === "cancel" ? "Cancel this reservation for all participants? The household can explicitly reactivate it later." : "Record departure for all participants and release their spaces?"}</p><div className="actions"><button onClick={() => act(confirmation)}>{pending ? "Saving…" : confirmation === "cancel" ? "Confirm cancellation" : "Confirm checkout"}</button><button className="secondary" onClick={() => setConfirmation(null)}>Keep current placement</button></div></div>}
+      {confirmation === "transfer" && current?.status === "Arrived" && <StaffTransferForm
+        key={`${detail.registration_id}-${current.placement_no}`}
+        registrationId={detail.registration_id} participantCount={detail.participant_count}
+        sourceName={current.shelter.name} pending={pending}
+        onTransfer={destinationId => act("transfer", destinationId)} onCancel={() => setConfirmation(null)} />}
       {actionError && <p role="alert" className="error">{actionError} Refresh details to see the latest placement before trying again.</p>}
       <h3>Placement history</h3>{detail.placements?.length ? <ul>{detail.placements.map(placement)}</ul> : <p>No placement history.</p>}</>}
       {shelter && <><h2>{shelter.shelter.name}</h2><p>{shelter.shelter.address}</p>{shelter.placements.length ? <ul>{shelter.placements.map(p => <li key={`${p.registration_id}-${p.placement_no}`}><button onClick={() => open("registration", p.registration_id)}>Registration {p.registration_id}</button> · Placement {p.placement_no} · {p.status} · {p.event.name}{people(p)}<p>Arrival: {p.arrival_time ?? "Not recorded"} · Departure: {p.departure_time ?? "Not recorded"}</p></li>)}</ul> : <p>No placements in this view.</p>}</>}
