@@ -67,8 +67,8 @@ form, .editor-fields { gap: 16px; }
 form h2 { margin: 16px 0 0; }
 form p, .editor-fields p { margin: 0; }
 .card, .card-head > *, .nav-user { min-width: 0; overflow-wrap: anywhere; }
-.accommodation > ul { list-style: none; padding: 0; display: grid; gap: 16px; }
-.accommodation > ul > li { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+.accommodation > .editor-fields > ul { list-style: none; padding: 0; display: grid; gap: 16px; }
+.accommodation > .editor-fields > ul > li { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
 .accommodation li > button { margin: 0 8px 8px 0; }
 .accommodation li ul { padding-left: 24px; margin: 12px 0; }
 .accommodation li li + li { margin-top: 8px; }
