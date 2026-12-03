@@ -254,3 +254,21 @@ def placement_cancel(request, registration_id, placement_no):
     except ValueError as exc:
         return api_error(409, str(exc))
     return JsonResponse(registration_overview(registration_id=registration_id)[0])
+
+
+@staff_required
+@require_http_methods(['POST'])
+def placement_transfer(request, registration_id, placement_no):
+    from .placements import transfer_group
+
+    data = read_json(request)
+    destination_id = data.get('destination_shelter_id') if data is not None else None
+    if type(destination_id) is not int or not 0 < destination_id <= 2147483647:
+        return api_error(400, 'Choose a positive integer destination shelter ID.')
+    try:
+        result = transfer_group(registration_id, placement_no, destination_id)
+    except LookupError as exc:
+        return api_error(404, str(exc))
+    except ValueError as exc:
+        return api_error(409, str(exc))
+    return JsonResponse(result, status=201)
