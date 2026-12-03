@@ -82,3 +82,7 @@ form p, .editor-fields p { margin: 0; }
   .filters label { width: 100%; }
   .actions > button { flex: 1 1 auto; }
 }
+
+.shelter-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 16px; margin: 20px 0; }
+.shelter-counts dt { color: var(--muted); }
+.shelter-counts dd { margin: 4px 0 0; font-size: 1.25rem; font-weight: 600; }

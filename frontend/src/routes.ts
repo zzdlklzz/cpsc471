@@ -8,6 +8,7 @@ export const ROUTES = {
   /** Person 2's registration flow. Person 1 only links to it with the event selected. */
   shelterRegister: (eventId: number | string) => `/shelter/register?event_id=${eventId}`,
   shelter: "/shelter",
+  staffShelters: "/staff/shelters",
   staffAccommodation: "/staff/accommodation",
   staffHome: "/staff",
 } as const;

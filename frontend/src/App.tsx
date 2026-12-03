@@ -13,6 +13,7 @@ import MyShelterPage from "./pages/MyShelterPage";
 import RegistrationDetailsPage from "./pages/RegistrationDetailsPage";
 import RegisterShelterPage from "./pages/RegisterShelterPage";
 
+import StaffSheltersPage from "./pages/StaffSheltersPage";
 import StaffAccommodationPage from "./pages/StaffAccommodationPage";
 
 export default function App() {
@@ -43,6 +44,7 @@ export default function App() {
 
             {/* Staff pages */}
             <Route element={<ProtectedRoute role="staff" />}>
+              <Route path={ROUTES.staffShelters} element={<StaffSheltersPage />} />
               <Route path={ROUTES.staffAccommodation} element={<StaffAccommodationPage />} />
               <Route path={ROUTES.staffHome} element={<StaffEventsPage />} />
             </Route>
