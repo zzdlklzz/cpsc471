@@ -88,12 +88,11 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-Open http://127.0.0.1:8000 to see the Django starter page.
+Open http://127.0.0.1:8000/api/health to check database connectivity. Use the frontend URL for the application.
 
-Django may warn about unapplied migrations. This is expected for the empty
-skeleton. You can leave them unapplied for now. Initialize the project tables
+Django may warn about unapplied migrations. Application tables are SQL-owned and sessions use signed cookies. Initialize the project tables
 using [the SQL setup instructions](backend/sql/README.md); Django migrations do
-not load `backend/sql/schema.sql`.
+not load `backend/sql/schema-v2.sql`.
 
 For subsequent runs on macOS/Linux, from `backend/`:
 
@@ -107,9 +106,9 @@ Reinstall from `requirements.txt` when the committed Python dependencies change.
 
 ## Database and demo accounts
 
-Follow [backend/sql/README.md](backend/sql/README.md) to load `schema-v1.sql` and
-`seed-v1.sql`, then run this once from `backend/` so the demo accounts get a real
-password (`DEMO_PASSWORD` in `backend/.env`):
+Follow [backend/sql/README.md](backend/sql/README.md) to load `schema-v2.sql`,
+`seed-data.sql` and the operational routines, then, only when deliberately provisioning demo passwords, run from `backend/`
+(`set_demo_passwords` resets every current account to `DEMO_PASSWORD`):
 
 ```bash
 python manage.py set_demo_passwords
@@ -124,16 +123,6 @@ http://localhost:5173 and log in there.
 
 Login sessions use a signed cookie, so no Django migration is needed for them.
 
-## Backend tests
-
-```bash
-cd backend
-python manage.py test
-```
-
-The test runner creates a test database and loads `backend/sql/schema-v1.sql`
-into it. Your MySQL user must be allowed to create the database `test_<DB_NAME>`.
-
 ## Shared helpers for all members
 
 - Backend: `core/auth_helpers.py` has `get_current_user`, `login_required_api`,
@@ -141,8 +130,7 @@ into it. Your MySQL user must be allowed to create the database `test_<DB_NAME>`
 - Frontend: `useAuth()` from `src/context/authContext.ts`, the `api()` function in
   `src/api/client.ts`, route names in `src/routes.ts`, and the small router in
   `src/router/`.
-- See [docs/PERSON1_PLAN.md](docs/PERSON1_PLAN.md) for the endpoints and the open
-  team decisions.
+- Current behavior is described in [the final report](docs/FINAL_REPORT.md).
 
 ## Working locally
 
@@ -157,5 +145,15 @@ into it. Your MySQL user must be allowed to create the database `test_<DB_NAME>`
 frontend/       React + TypeScript application
 backend/        Django project and Python requirements
 backend/sql/    Schema, sample data and database setup notes
-docs/           Plans and team decisions
+docs/           User guide, presenter instructions and final report
 ```
+
+## Demonstration documentation
+
+- [Simple household and staff guide](docs/USER_GUIDE.md)
+- [Chronological presenter instructions](docs/PRESENTER_GUIDE.md)
+- [Final report](docs/FINAL_REPORT.md)
+- [Database setup and procedures](backend/sql/README.md)
+
+Existing databases must install the new routines once using `python manage.py install_routines`
+from `backend/` with its environment activated. This preserves all table data.

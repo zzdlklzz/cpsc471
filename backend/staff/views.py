@@ -149,12 +149,20 @@ def shelter_placements(request, shelter_id):
     shelter = shelter_identity(shelter_id)
     if shelter is None:
         return api_error(404, "This shelter was not found.")
+    occupant_keys = None
+    if view == 'occupants':
+        from core.routines import call_read
+        occupant_keys = {(r[0], r[1]) for r in call_read(
+            'eb_current_occupants', [shelter_id, filters.get('event_id')])}
     placements = []
     for row in registration_overview(**filters):
         for placement in row['placements']:
             if placement['shelter']['shelter_id'] != shelter_id:
                 continue
-            if view != 'history':
+            if occupant_keys is not None:
+                if (placement['registration_id'], placement['placement_no']) not in occupant_keys:
+                    continue
+            elif view != 'history':
                 expected = 'Reserved' if view == 'reservations' else 'Arrived'
                 if placement != row['current_placement'] or placement['status'] != expected:
                     continue

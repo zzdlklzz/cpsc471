@@ -20,6 +20,7 @@ form { display: grid; gap: 12px; }
 form h2 { margin-top: 10px; }
 .field { display: grid; gap: 4px; font-weight: 600; font-size: 0.92rem; }
 input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; width: 100%; background: #fff; }
+input[type="checkbox"], input[type="radio"] { width: auto; }
 input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 button { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 6px; border: 1px solid var(--brand); background: var(--brand); color: #fff; cursor: pointer; }
 button:disabled { opacity: 0.6; cursor: default; }
@@ -88,3 +89,11 @@ form p, .editor-fields p { margin: 0; }
 .shelter-counts dd { margin: 4px 0 0; font-size: 1.25rem; font-weight: 600; }
 
 .staff-transfer { display: grid; gap: 16px; }
+
+/* Keep selection labels separate and tables readable on small screens. */
+.card > label:has(input[type="checkbox"]),
+.card label:has(input[type="radio"]) { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+main > section > button + a { display: block; margin-top: 16px; }
+@media (max-width: 640px) {
+  th, td { min-width: 100px; overflow-wrap: normal; }
+}

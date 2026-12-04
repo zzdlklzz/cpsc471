@@ -24,4 +24,6 @@ class SchemaTestRunner(DiscoverRunner):
                 if statement.upper().startswith(("DROP DATABASE", "CREATE DATABASE", "USE ")):
                     continue
                 cur.execute(statement)
+        from core.routines import install_routines
+        install_routines()
         return config

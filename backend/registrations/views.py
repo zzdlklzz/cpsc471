@@ -13,24 +13,9 @@ def registration_list(request):
     """Return registrations belonging to the logged-in household."""
     household_id = request.current_user["household_id"]
 
-    with connection.cursor() as cursor:
-        cursor.execute(
-            """
-            SELECT REGISTRATION.registration_id,
-                REGISTRATION.event_id,
-                REGISTRATION.status,
-                REGISTRATION.submitted_at,
-                EMERGENCY_EVENT.name
-            FROM REGISTRATION
-            JOIN EMERGENCY_EVENT
-                ON EMERGENCY_EVENT.event_id = REGISTRATION.event_id
-            WHERE REGISTRATION.household_id = %s
-            ORDER BY REGISTRATION.submitted_at DESC,
-                REGISTRATION.registration_id DESC
-            """,
-            [household_id],
-        )
-        rows = cursor.fetchall()
+    from core.routines import call_read
+    records = call_read('eb_registrations', [household_id, None, None])
+    rows = [(r[0], r[9], r[1], r[2], r[10]) for r in records]
 
     registrations = []
 
@@ -163,7 +148,7 @@ def shelter_list(request):
     except ValueError:
         return api_error(400, "Choose at least one household member.")
 
-    if group_size < 1:
+    if not 1 <= group_size <= 2147483647:
         return api_error(400, "Choose at least one household member.")
 
     rows = eligible_shelters(group_size)

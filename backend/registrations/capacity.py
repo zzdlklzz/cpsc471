@@ -2,21 +2,26 @@
 from django.db import connection
 
 
-def shelter_overview():
+def shelter_overview(*, group_size=None, exclude_shelter_id=None):
     """Return all settings with live counts; never modify stored availability."""
     with connection.cursor() as cursor:
-        cursor.execute("""SELECT s.shelter_id,s.name,s.address,s.capacity,s.operating_status,
-            COALESCE(c.reserved_count,0),COALESCE(c.occupied_count,0)
-            FROM SHELTER s LEFT JOIN (
-                SELECT p.shelter_id,
-                    SUM(p.status='Reserved') AS reserved_count,
-                    SUM(p.status='Arrived') AS occupied_count
-                FROM PLACEMENT p JOIN REGISTRATION_MEMBER rm
-                    ON rm.registration_id=p.registration_id
-                WHERE p.status IN ('Reserved','Arrived') GROUP BY p.shelter_id
-            ) c ON c.shelter_id=s.shelter_id ORDER BY s.name,s.shelter_id""")
+        if group_size is None:
+            cursor.execute("""SELECT s.shelter_id,s.name,s.address,s.capacity,s.operating_status,
+                COALESCE(c.reserved_count,0),COALESCE(c.occupied_count,0)
+                FROM SHELTER s LEFT JOIN (
+                    SELECT p.shelter_id,
+                        SUM(p.status='Reserved') AS reserved_count,
+                        SUM(p.status='Arrived') AS occupied_count
+                    FROM PLACEMENT p JOIN REGISTRATION_MEMBER rm
+                        ON rm.registration_id=p.registration_id
+                    WHERE p.status IN ('Reserved','Arrived') GROUP BY p.shelter_id
+                ) c ON c.shelter_id=s.shelter_id ORDER BY s.name,s.shelter_id""")
+            rows = cursor.fetchall()
+        else:
+            from core.routines import call_read
+            rows = call_read('eb_eligible_shelters', [group_size, exclude_shelter_id])
         shelters = []
-        for row in cursor.fetchall():
+        for row in rows:
             item = dict(zip(('shelter_id','name','address','capacity','operating_status',
                              'reserved_count','occupied_count'),row))
             item['reserved_count'] = int(item['reserved_count'])
@@ -27,6 +32,8 @@ def shelter_overview():
         by_id = {s['shelter_id']: s for s in shelters}
         cursor.execute('SELECT m.shelter_id,s.staff_id,s.name FROM MANAGES m JOIN STAFF s ON s.staff_id=m.staff_id ORDER BY s.name,s.staff_id')
         for shelter_id, staff_id, name in cursor.fetchall():
+            if shelter_id not in by_id:
+                continue
             by_id[shelter_id]['assigned_staff'].append({'staff_id':staff_id,'name':name})
     return shelters
 
@@ -41,8 +48,7 @@ def is_eligible(shelter, group_size):
 
 
 def eligible_shelters(group_size, exclude_shelter_id=None):
-    return [s for s in shelter_overview()
-            if s['shelter_id'] != exclude_shelter_id and is_eligible(s, group_size)]
+    return shelter_overview(group_size=group_size, exclude_shelter_id=exclude_shelter_id)
 
 
 def recalculate_availability(shelter_id):
