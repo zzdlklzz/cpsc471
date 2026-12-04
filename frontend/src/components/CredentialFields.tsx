@@ -17,7 +17,7 @@ export default function CredentialFields({ value, errors, onChange, newPassword 
           value={value.login_email}
           onChange={(e) => onChange({ ...value, login_email: e.target.value })}
           required
-          maxLength={254}
+          maxLength={100}
           autoComplete="username"
         />
       </Field>
