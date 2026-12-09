@@ -37,7 +37,16 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="card narrow">
+    <section className="auth-layout">
+      <div className="auth-intro">
+        <p className="eyebrow">Emergency evacuation coordination</p>
+        <h2 className="auth-title">Get from the evacuation notice to a shelter space in one place.</h2>
+        <ul className="auth-points">
+          <li><strong>Households</strong> keep their roster, see notices for their zone and reserve spaces for the people who are leaving.</li>
+          <li><strong>Staff</strong> publish notices, manage shelter capacity and record arrivals, transfers and departures.</li>
+        </ul>
+      </div>
+      <div className="card auth-card">
       <h1>Log in</h1>
       <div className="login-tabs" role="tablist" aria-label="Login type">
         {(["household", "staff"] as const).map((option) => (
@@ -70,9 +79,10 @@ export default function LoginPage() {
           {busy ? "Logging in..." : "Log in"}
         </button>
       </form>
-      {role === "household" && <p className="muted">
+      {role === "household" ? <p className="muted">
         New household? <Link to={ROUTES.signup}>Create an account</Link>
-      </p>}
+      </p> : <p className="muted">Staff accounts are created by the organiser.</p>}
+      </div>
       </div>
     </section>
   );
