@@ -47,6 +47,10 @@ This resets the password of **every current household account holder and staff a
 - `schema-v2.sql` and `seed-data.sql`: unchanged application baseline. Do not substitute the full report script.
 - `reset-database.sql`: explicitly destructive fresh setup only.
 
+## Troubleshooting: My Shelter says a procedure is not installed
+
+Databases created before `routines.sql` existed have the tables but not the three procedures. My Shelter, shelter search and the staff accommodation pages then report, for example, "The database procedure eb_registrations is not installed". Run `python manage.py install_routines` from `backend/` (table data is kept) and refresh. `python manage.py check_schema` also reports missing procedures. Make sure `DB_NAME` in `backend/.env` names the same database you loaded `routines.sql` into.
+
 ## Why routines.sql is needed
 
 `schema-v2.sql` creates tables, `seed-data.sql` adds sample records, and `routines.sql` installs the three stored procedures used by shelter searches, registration lists and occupant views. A database reset removes all three, so reload each file in that order.

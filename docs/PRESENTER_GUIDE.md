@@ -30,7 +30,7 @@ backend/.venv/bin/python backend/manage.py runserver
 npm --prefix frontend run dev
 ```
 
-5. Open http://localhost:5173. Use Staff Login with `maria.chen@evacbridge.example` and your prepared password. Confirm the starting shelter overview below, then log out. A seeded household login is `sophie.tremblay@household.example`, using the same prepared password. Log out again before starting the presentation.
+5. Open http://localhost:5173. The public landing page appears; select **Log in**, then use Staff Login with `maria.chen@evacbridge.example` and your prepared password. Confirm the starting shelter overview below, then log out. A seeded household login is `sophie.tremblay@household.example`, using the same prepared password. Log out again before starting the presentation.
 
 | Seeded record | Starting state |
 | --- | --- |
@@ -56,7 +56,7 @@ Have [the final report](FINAL_REPORT.md), original EER, Report 2 RM, final HIPO 
 
 | Step / speaker | Actions and what to show | Original intention demonstrated |
 | --- | --- | --- |
-| 1. Introduction / all | Explain: “EvacBridge connects evacuation instructions to capacity-aware shelter reservations and records the group's stay.” Name household account holders and staff, and React/TypeScript, Django and MySQL. | Proposal §§1.2–1.3, 3.1 and 4.3: connected household and staff workflow. |
+| 1. Introduction / all | Start on the landing page and briefly open **About**. Explain: “EvacBridge connects evacuation instructions to capacity-aware shelter reservations and records the group's stay.” Name household account holders and staff, and React/TypeScript, Django and MySQL. | Proposal §§1.2–1.3, 3.1 and 4.3: connected household and staff workflow. |
 | 2. Design / presenter 1 | Show EER then RM/HIPO. Point to ACCOUNT_HOLDER specialization, REGISTRATION_MEMBER and MANAGES bridges, UNIQUE household/event, and PLACEMENT's composite key. Explain stored available_spaces as the documented change from the derived EER value/omitted RM column. | Reports 1–2 assumptions 1–7 and 9–11: identity, participation, whole-group accommodation and weak placement history. |
 | 3. Household / presenter 1 | Sign up using **presentation@household.example**, your chosen demo password and a Fort McMurray, Alberta address with T9H 1A1. In My Household add a second member; edit its phone. Add/remove an unused temporary member. Show Enable login (optionally prepare a second account before the session). Explain automatic zone assignment and household-only access. | Proposal §3.3 household profiles; HIPO 1.1, 1.2, 2.1.1–2.1.2. The permanent roster is separate from event participation. |
 | 4. Staff preparation / presenter 3 | Log out; Staff Login. In Shelters create Source Demo and Destination Demo, assign the existing staff member, set Open and capacities 10/4. Show edit/assignment controls and separate Reserved/occupied/available counts. | HIPO 1.3, 3.3.1–3.3.2; Report 2 assumption 6: only open, staffed shelters accept groups. |

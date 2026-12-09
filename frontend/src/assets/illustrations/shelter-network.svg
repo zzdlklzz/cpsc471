@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320" role="img" aria-labelledby="t d">
+  <title id="t">EvacBridge connects households, staff and shelters</title>
+  <desc id="d">Households on the left receive notices and send reservations through EvacBridge in the centre. Staff below publish notices and manage capacity. Shelters on the right report available spaces.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf3f5"/><stop offset="1" stop-color="#eef3f8"/></linearGradient>
+    <filter id="s" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#1f2933" flood-opacity=".14"/></filter>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="#b4233c"/></marker>
+  </defs>
+  <rect width="560" height="320" rx="24" fill="url(#bg)"/>
+  <g fill="none" stroke="#e7b3be" stroke-width="1" opacity=".7">
+    <circle cx="280" cy="150" r="70"/><circle cx="280" cy="150" r="110"/><circle cx="280" cy="150" r="150" stroke-dasharray="3 6"/>
+  </g>
+  <!-- links -->
+  <g fill="none" stroke="#b4233c" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 7">
+    <path d="M220 120h-70" marker-end="url(#a)"/><path d="M150 168h70" marker-end="url(#a)"/>
+    <path d="M340 120h70" marker-end="url(#a)"/><path d="M410 168h-70" marker-end="url(#a)"/>
+    <path d="M280 254v-42" marker-end="url(#a)"/>
+  </g>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" fill="#5b6b7a" text-anchor="middle">
+    <text x="185" y="110">notices</text><text x="185" y="186">reservations</text>
+    <text x="375" y="110">placements</text><text x="375" y="186">live capacity</text>
+  </g>
+  <!-- households -->
+  <g filter="url(#s)"><rect x="30" y="86" width="120" height="116" rx="18" fill="#fff"/></g>
+  <g transform="translate(90 128)" fill="none" stroke="#b4233c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-22 8v-14l22-17 22 17v14"/><path d="M-26 -2l26-21 26 21"/>
+    <circle cx="-7" cy="2" r="4" fill="#b4233c" stroke="none"/><circle cx="7" cy="4" r="3" fill="#b4233c" stroke="none"/>
+  </g>
+  <text x="90" y="170" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">Households</text>
+  <text x="90" y="187" font-family="system-ui, sans-serif" font-size="10.5" fill="#5b6b7a" text-anchor="middle">rosters &amp; zones</text>
+  <!-- hub -->
+  <g filter="url(#s)"><circle cx="280" cy="146" r="58" fill="#b4233c"/></g>
+  <path d="M280 112l-26 11v17c0 16 11 28 26 31 15-3 26-15 26-31v-17z" fill="#fff"/>
+  <path d="M267 143l13-11 13 11" fill="none" stroke="#b4233c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M271 140v13h18v-13" fill="none" stroke="#b4233c" stroke-width="3.4" stroke-linejoin="round"/>
+  <rect x="277" y="146" width="6" height="7" fill="#b4233c"/>
+  <text x="280" y="70" font-family="system-ui, sans-serif" font-size="15" font-weight="800" fill="#1f2933" text-anchor="middle">EvacBridge</text>
+  <!-- shelters -->
+  <g filter="url(#s)"><rect x="410" y="86" width="120" height="116" rx="18" fill="#fff"/></g>
+  <g transform="translate(470 128)">
+    <path d="M-26 -4l26-18 26 18z" fill="#b4233c"/><rect x="-21" y="-4" width="42" height="26" rx="2" fill="#fbeef1" stroke="#b4233c" stroke-width="2.5"/>
+    <rect x="-6" y="6" width="12" height="16" rx="1.5" fill="#b4233c"/>
+  </g>
+  <text x="470" y="170" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">Shelters</text>
+  <text x="470" y="187" font-family="system-ui, sans-serif" font-size="10.5" fill="#5b6b7a" text-anchor="middle">open &amp; staffed</text>
+  <!-- staff -->
+  <g filter="url(#s)"><rect x="210" y="254" width="140" height="48" rx="16" fill="#1f2933"/></g>
+  <g transform="translate(240 278)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-10" y="-12" width="20" height="24" rx="3"/><path d="M-5 -4h10M-5 2h10M-5 8h6"/>
+  </g>
+  <text x="292" y="283" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Staff team</text>
+</svg>
