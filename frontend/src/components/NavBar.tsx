@@ -14,7 +14,14 @@ export default function NavBar() {
 
   return (
     <header className="navbar">
-      <span className="brand">EvacBridge</span>
+      <span className="brand">
+        <svg className="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6l-9-4Z" fill="currentColor" />
+          <path d="M7 14.5c1.6-2.2 3.2-3.3 5-3.3s3.4 1.1 5 3.3" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+          <path d="M12 7v4.2" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+        EvacBridge
+      </span>
       <nav>
         {user?.role === "household" && (
           <>
