@@ -1,5 +1,8 @@
 // Route names shared by the whole team. Change them here only.
 export const ROUTES = {
+  /** Public landing page. Logged-in users are sent on to their own home page. */
+  home: "/",
+  about: "/about",
   login: "/login",
   signup: "/signup",
   household: "/household",

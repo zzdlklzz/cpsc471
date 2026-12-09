@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from "../router";
+import { Link, NavLink, useNavigate } from "../router";
 import { useAuth } from "../context/authContext";
 import { ROUTES } from "../routes";
 
@@ -14,14 +14,14 @@ export default function NavBar() {
 
   return (
     <header className="navbar">
-      <span className="brand">
+      <Link to={ROUTES.home} className="brand">
         <svg className="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6l-9-4Z" fill="currentColor" />
-          <path d="M7 14.5c1.6-2.2 3.2-3.3 5-3.3s3.4 1.1 5 3.3" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-          <path d="M12 7v4.2" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M7.5 12.5 12 8.6l4.5 3.9M9 11.3V16h6v-4.7" stroke="#fff" strokeWidth="1.8" fill="none"
+            strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         EvacBridge
-      </span>
+      </Link>
       <nav>
         {user?.role === "household" && (
           <>
@@ -37,8 +37,11 @@ export default function NavBar() {
             <NavLink to={ROUTES.staffAccommodation}>Accommodation</NavLink>
           </>
         )}
+        {user && <NavLink to={ROUTES.about}>About</NavLink>}
         {!user && (
           <>
+            <NavLink to={ROUTES.home} end>Home</NavLink>
+            <NavLink to={ROUTES.about}>About</NavLink>
             <NavLink to={ROUTES.login}>Log in</NavLink>
             <NavLink to={ROUTES.signup}>Sign up</NavLink>
           </>

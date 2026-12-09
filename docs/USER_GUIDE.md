@@ -1,6 +1,6 @@
 # EvacBridge quick user guide
 
-Open the local website (normally http://localhost:5173). The organiser must first complete [database setup](../backend/sql/README.md). Use a real account password; sample SQL password strings cannot be used to log in.
+Open the local website (normally http://localhost:5173). Visitors who are not logged in see the landing page; **About** explains the platform, and **Log in** / **Sign up** lead to the forms. The organiser must first complete [database setup](../backend/sql/README.md). Use a real account password; sample SQL password strings cannot be used to log in.
 
 ## Household
 

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { getRegistrations } from "../api/registrations";
 import type { Registration } from "../types/registration";
 import { Link } from "../router";
+import { ROUTES } from "../routes";
 
 export default function MyShelterPage() {
   const [registrations, setRegistrations] = useState<Registration[]>([]);
@@ -56,7 +57,7 @@ export default function MyShelterPage() {
     return (
       <section>
         <h1>My Shelter</h1>
-        <p role="alert">{error}</p>
+        <p className="error" role="alert">{error}</p>
       </section>
     );
   }
@@ -66,6 +67,10 @@ export default function MyShelterPage() {
       <section>
         <h1>My Shelter</h1>
         <p>No registrations yet.</p>
+        <p className="muted">
+          To reserve shelter space, open a notice for an active event in{" "}
+          <Link to={ROUTES.notices}>Notices</Link> and choose Register for Shelter.
+        </p>
       </section>
     );
   }
