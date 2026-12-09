@@ -1,52 +1,54 @@
 # Database setup
 
-`schema-v1.sql` creates the project tables. `seed-v1.sql` adds made-up sample data.
-Django migrations do not create these tables.
+Use MySQL 8 and database **EvacBridge**. Django models are unmanaged: migrations do not create these application tables. `schema-v2.sql` is the confirmed 15-table schema; `seed-data.sql` contains the exact Report 3 sample inserts and availability recalculation. Do not use the archived v1 files.
 
-## First-time setup
+## Existing database (normal startup)
 
-1. Create an empty database (use the same name as `DB_NAME` in `backend/.env`):
+Set `DB_NAME=EvacBridge` and your MySQL connection details in `backend/.env`. From the repository root, install/update the three read procedures once after pulling this change:
 
-   ```sql
-   CREATE DATABASE evacbridge CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
+```bash
+backend/.venv/bin/python backend/manage.py install_routines
+backend/.venv/bin/python backend/manage.py check_schema
+```
 
-2. Load the schema, then the sample data:
+Installation replaces only the three routines; it does not reset tables, records or passwords. The MySQL account needs CREATE ROUTINE, ALTER ROUTINE and EXECUTE privileges in addition to application table access. Re-run installation if `routines.sql` changes. Equivalent SQL-client command:
 
-   ```bash
-   mysql -u root -p evacbridge < backend/sql/schema-v1.sql
-   mysql -u root -p evacbridge < backend/sql/seed-v1.sql
-   ```
+```bash
+mysql -u root -p EvacBridge < backend/sql/routines.sql
+```
 
-   In MySQL Workbench: run `USE evacbridge;` first, then open and run each file.
+Then start the backend and frontend as described in the [root README](../../README.md). No database reset is part of normal startup.
 
-3. Give the demo accounts a real password (the seed file only has placeholder hashes):
+## Fresh disposable demonstration database
 
-   ```bash
-   cd backend
-   python manage.py set_demo_passwords
-   ```
+Only use these commands when deliberately replacing the local dataset. `reset-database.sql` **drops all existing EvacBridge data**. Back up anything you need first. From the repository root:
 
-   Every seeded account then uses the password in `DEMO_PASSWORD` (see `backend/.env.example`).
+```bash
+mysql -u root -p < backend/sql/reset-database.sql
+mysql -u root -p EvacBridge < backend/sql/schema-v2.sql
+mysql -u root -p EvacBridge < backend/sql/seed-data.sql
+mysql -u root -p EvacBridge < backend/sql/routines.sql
+```
 
-4. Check that Django sees the tables:
+Each schema/seed file is loaded once. Initial available spaces are 116, 74, 58 and 100 for shelters 1–4. Exact sample records include placeholder password hashes, which cannot authenticate.
 
-   ```bash
-   python manage.py check_schema
-   ```
+For a deliberately prepared demo database, set `DEMO_PASSWORD` locally, then run:
 
-## Demo logins
+```bash
+backend/.venv/bin/python backend/manage.py set_demo_passwords
+```
 
-| Role | Email |
-|---|---|
-| Household | `anh.nguyen@household.example` |
-| Household | `chidi.okafor@household.example` |
-| Staff | `maria.chen@evacbridge.example` |
+This resets the password of **every current household account holder and staff account**, not only placeholders. Do not run it on a database whose existing passwords you want to keep. New household signup hashes its own password normally. Find actual staff/household emails in `seed-data.sql`; no password is stored in this guide.
 
-## Notes
+## Files
 
-- Run `schema-v1.sql` once on an empty database. It is not a reset script.
-- Status values are not fixed by the schema. The seed data uses: event `Active` / `Closed`,
-  registration `Active`, placement `Reserved` / `Arrived` / `Departed` / `Transferred`,
-  shelter `Open` / `Closed`. The team should confirm these.
-- Foreign keys use the default RESTRICT rule, so referenced rows cannot be deleted.
+- `routines.sql`: three parameterized read procedures used by the application.
+- `EvacBridge_Report3.sql`: historical standalone report demonstration; independently drops/recreates its database, inserts samples and performs demonstration mutations. It is **not** an additional application setup step. Its historical lowercase database spelling is preserved because the report SQL/appendix were not edited in this pass.
+- `schema-v2.sql` and `seed-data.sql`: unchanged application baseline. Do not substitute the full report script.
+- `reset-database.sql`: explicitly destructive fresh setup only.
+
+## Why routines.sql is needed
+
+`schema-v2.sql` creates tables, `seed-data.sql` adds sample records, and `routines.sql` installs the three stored procedures used by shelter searches, registration lists and occupant views. A database reset removes all three, so reload each file in that order.
+
+For the presentation reset, login preparation and demonstration commands, follow the [presenter guide](../../docs/PRESENTER_GUIDE.md#prepare-the-seeded-starting-state).

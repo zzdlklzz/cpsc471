@@ -5,8 +5,8 @@ import re
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MIN_PASSWORD_LENGTH = 8      # assumption: the requirements give no password rule
 
-HOUSEHOLD_FIELDS = {"street": 255, "city": 100, "province": 100, "postal_code": 20}   # same as schema-v1.sql
-MEMBER_NAME_FIELDS = {"first_name": 100, "last_name": 100}
+HOUSEHOLD_FIELDS = {"street": 100, "city": 60, "province": 30, "postal_code": 10}   # same as schema-v2.sql
+MEMBER_NAME_FIELDS = {"first_name": 50, "last_name": 50}
 
 
 def _text(data, field, max_length, errors, required=True):
@@ -34,12 +34,6 @@ def validate_household(data, partial=False):
         value = _text(data, field, max_length, errors)
         if value is not None:
             clean[field] = value
-    if not partial or "zone_id" in data:
-        zone_id = data.get("zone_id")
-        if isinstance(zone_id, bool) or not isinstance(zone_id, int):
-            errors["zone_id"] = "Choose an evacuation zone."
-        else:
-            clean["zone_id"] = zone_id
     return clean, errors
 
 
@@ -68,7 +62,7 @@ def validate_member(data, partial=False):
         if phone is None or (isinstance(phone, str) and not phone.strip()):
             clean["phone_number"] = None
         else:
-            value = _text(data, "phone_number", 30, errors)
+            value = _text(data, "phone_number", 20, errors)
             if value is not None:
                 clean["phone_number"] = value
     elif not partial:
@@ -78,7 +72,7 @@ def validate_member(data, partial=False):
 
 def validate_credentials(data):
     clean, errors = {}, {}
-    email = _text(data, "login_email", 254, errors)
+    email = _text(data, "login_email", 100, errors)
     if email is not None:
         email = email.lower()
         if not EMAIL_RE.match(email):

@@ -9,6 +9,7 @@ from core.auth_helpers import (api_error, clear_current_user, get_current_user,
 from core.models import AccountHolder, EvacuationZone, Household, HouseholdMember, Staff
 
 from . import serializers
+from .zones import resolve_zone
 
 
 # ------------------------------------------------------------------ helpers
@@ -90,6 +91,12 @@ def signup(request):
     if data is None:
         return api_error(400, "Send JSON data.")
     household, e1 = serializers.validate_household(data)
+    if not e1:
+        zone_id = resolve_zone(household)
+        if zone_id is None:
+            e1["postal_code"] = "Unsupported demonstration address. Use a listed demo postal code in Fort McMurray, Alberta."
+        else:
+            household["zone_id"] = zone_id
     member, e2 = serializers.validate_member(data)
     creds, e3 = serializers.validate_credentials(data)
     errors = {**e1, **e2, **e3}
@@ -121,6 +128,15 @@ def household(request):
     if data is None:
         return api_error(400, "Send JSON data.")
     clean, errors = serializers.validate_household(data, partial=True)
+    if clean and not errors:
+        current = Household.objects.get(pk=household_id)
+        merged = {field: getattr(current, field) for field in serializers.HOUSEHOLD_FIELDS}
+        merged.update(clean)
+        zone_id = resolve_zone(merged)
+        if zone_id is None:
+            errors["postal_code"] = "Unsupported demonstration address."
+        else:
+            clean["zone_id"] = zone_id
     if "zone_id" in clean and not EvacuationZone.objects.filter(pk=clean["zone_id"]).exists():
         errors["zone_id"] = "Choose an evacuation zone from the list."
     if errors:

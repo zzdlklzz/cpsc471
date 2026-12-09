@@ -6,13 +6,15 @@ import LoginPage from "./pages/LoginPage";
 import MyHouseholdPage from "./pages/MyHouseholdPage";
 import NoticeDetailsPage from "./pages/NoticeDetailsPage";
 import NoticesPage from "./pages/NoticesPage";
-import PlaceholderPage from "./pages/PlaceholderPage";
 import StaffEventsPage from "./pages/StaffEventsPage";
 import SignUpPage from "./pages/SignUpPage";
 import { ROUTES } from "./routes";
 import MyShelterPage from "./pages/MyShelterPage";
 import RegistrationDetailsPage from "./pages/RegistrationDetailsPage";
 import RegisterShelterPage from "./pages/RegisterShelterPage";
+
+import StaffSheltersPage from "./pages/StaffSheltersPage";
+import StaffAccommodationPage from "./pages/StaffAccommodationPage";
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -34,14 +36,16 @@ export default function App() {
               <Route path={ROUTES.household} element={<MyHouseholdPage />} />
               <Route path={ROUTES.notices} element={<NoticesPage />} />
               <Route path="/notices/:id" element={<NoticeDetailsPage />} />
-              {/* Person 2 replaces these two placeholders */}
+              {/* Household accommodation */}
               <Route path={ROUTES.shelter} element={<MyShelterPage />} />
-              <Route path="/shelter/registrations/:id" element={<RegistrationDetailsPage />}/>
+              <Route path="/shelter/registrations/:id" element={<RegistrationDetailsPage key={window.location.pathname} />}/>
               <Route path="/shelter/register" element={<RegisterShelterPage />} />
             </Route>
 
             {/* Staff pages */}
             <Route element={<ProtectedRoute role="staff" />}>
+              <Route path={ROUTES.staffShelters} element={<StaffSheltersPage />} />
+              <Route path={ROUTES.staffAccommodation} element={<StaffAccommodationPage />} />
               <Route path={ROUTES.staffHome} element={<StaffEventsPage />} />
             </Route>
 

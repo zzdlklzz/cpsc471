@@ -4,13 +4,13 @@ from django.db import connection
 from django.test import TestCase
 
 from core import testing as t
-from core.models import AccountHolder, Household, HouseholdMember
+from core.models import AccountHolder, Household, HouseholdMember, EvacuationZone
 
 
 class Base(TestCase):
     def setUp(self):
-        self.zone = t.make_zone("Zone A")
-        self.zone_b = t.make_zone("Zone B")
+        self.zone = EvacuationZone.objects.create(zone_id=1, zone_name="Zone A")
+        self.zone_b = EvacuationZone.objects.create(zone_id=2, zone_name="Zone B")
         self.household, self.member, self.account = t.make_household(self.zone, "anh@example.com")
         self.staff = t.make_staff("staff@example.com")
 
@@ -26,7 +26,7 @@ class Base(TestCase):
         return response.json()
 
     def signup_data(self, **changes):
-        data = {"street": "5 New St", "city": "Calgary", "province": "Alberta", "postal_code": "T2N 1N4",
+        data = {"street": "5 New St", "city": "Fort McMurray", "province": "Alberta", "postal_code": "T9H 1A1",
                 "zone_id": self.zone.zone_id, "first_name": "Mia", "last_name": "Cruz",
                 "date_of_birth": "1995-04-03", "phone_number": "", "login_email": "mia@example.com",
                 "password": "long-enough-pw"}
@@ -88,9 +88,9 @@ class SignupTests(Base):
             self.assertIn("login_email", r.json()["fields"])
 
     def test_signup_rejects_unknown_zone(self):
-        r = self.post("/api/auth/signup", self.signup_data(zone_id=99999))
+        r = self.post("/api/auth/signup", self.signup_data(postal_code="INVALID"))
         self.assertEqual(r.status_code, 400)
-        self.assertIn("zone_id", r.json()["fields"])
+        self.assertIn("postal_code", r.json()["fields"])
 
     def test_zones_are_public(self):
         r = self.client.get("/api/zones")
@@ -119,14 +119,14 @@ class HouseholdTests(Base):
 
     def test_update_address_and_zone(self):
         self.login()
-        r = self.patch("/api/household", {"street": "9 Moved Ave", "zone_id": self.zone_b.zone_id})
+        r = self.patch("/api/household", {"street": "9 Moved Ave", "city": "Fort McMurray", "postal_code": "T9K 3C3", "zone_id": self.zone.zone_id})
         self.assertEqual(r.status_code, 200, r.content)
         self.assertEqual(r.json()["street"], "9 Moved Ave")
         self.assertEqual(r.json()["zone"]["zone_id"], self.zone_b.zone_id)
 
     def test_update_rejects_unknown_zone(self):
         self.login()
-        self.assertEqual(self.patch("/api/household", {"zone_id": 99999}).status_code, 400)
+        self.assertEqual(self.patch("/api/household", {"postal_code": "INVALID"}).status_code, 400)
 
     def test_add_and_edit_member(self):
         self.login()
