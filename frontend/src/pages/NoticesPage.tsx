@@ -6,6 +6,7 @@ import { Link } from "../router";
 import { ROUTES } from "../routes";
 import type { EventSummary, Notice, Zone } from "../types/api";
 import { useFormErrors } from "../useFormErrors";
+import { formatDateTime } from "../format";
 
 /** The notices that belong to one set of filters. */
 interface Loaded {
@@ -51,7 +52,10 @@ export default function NoticesPage() {
 
   return (
     <section>
-      <h1>Notices</h1>
+      <div className="page-head">
+        <h1>Notices</h1>
+        <p className="muted">Evacuation instructions from staff. A notice does not reserve a shelter space; open it to register.</p>
+      </div>
       <div className="card filters">
         <label>
           Show
@@ -88,15 +92,27 @@ export default function NoticesPage() {
       {notices === null && <p className="muted">Loading notices...</p>}
       {notices !== null && notices.length === 0 && !errors.message && <p className="muted">No notices match these filters.</p>}
 
+      {notices !== null && notices.length > 0 && (
+        <p className="muted small" aria-live="polite">{notices.length} notice{notices.length === 1 ? "" : "s"}</p>
+      )}
       {notices?.map((n) => (
-        <Link key={n.notice_id} to={ROUTES.noticeDetails(n.notice_id)} className="card notice-row">
+        <Link key={n.notice_id} to={ROUTES.noticeDetails(n.notice_id)}
+          className={`card notice-row${n.targets_my_zone ? " mine" : ""}${n.event.status === "Active" ? "" : " closed"}`}>
           <div className="card-head">
             <h2>{n.title}</h2>
-            {n.targets_my_zone && <span className="badge ok">Your zone</span>}
+            <span className="notice-badges">
+              {n.targets_my_zone && <span className="badge ok">Your zone</span>}
+              <span className={`badge status-${n.event.status.toLowerCase()}`}>{n.event.status}</span>
+            </span>
           </div>
-          <p className="muted">
-            {n.published_at} | {n.event.name} | {n.zones.map((z) => z.zone_name).join(", ")}
+          <p className="notice-meta">
+            <span>{formatDateTime(n.published_at)}</span>
+            <span>{n.event.name}</span>
           </p>
+          <p className="notice-excerpt">{n.message}</p>
+          <span className="zone-chips">
+            {n.zones.map((z) => <span key={z.zone_id} className="zone-pill">{z.zone_name}</span>)}
+          </span>
         </Link>
       ))}
     </section>

@@ -1,10 +1,10 @@
 # EvacBridge quick user guide
 
-Open the local website (normally http://localhost:5173). The organiser must first complete [database setup](../backend/sql/README.md). Use a real account password; sample SQL password strings cannot be used to log in.
+Open the local website (normally http://localhost:5173). Visitors who are not logged in see the landing page; **About** explains the platform, and **Log in** / **Sign up** lead to the forms. The organiser must first complete [database setup](../backend/sql/README.md). Use a real account password; sample SQL password strings cannot be used to log in.
 
 ## Household
 
-1. **Create account**: enter your address, first member and login details. For this demonstration use Fort McMurray, Alberta and one of the postal codes below. Your zone is assigned automatically.
+1. **Create account**: enter your details, login and address. For this demonstration use Fort McMurray, Alberta and one of the postal codes below; clicking a demo postal-code button fills the city, province and code. The form previews the zone you will be assigned before you submit.
 2. **My Household**: edit the address; add or edit members; use **Enable login** to give another member an account. Remove only unused members. Members referenced by registrations, the last account holder and the signed-in member cannot be removed.
 3. **Notices**: view notices for your zone, or browse all notices and filter by event/zone. Open a notice to read its message and select **Register for Shelter** for an active event.
 4. Select the participating members, click **Find shelters**, choose a shelter and **Confirm Reservation**. Only open, staffed shelters with space for the whole group appear. A notice does not reserve spaces automatically.

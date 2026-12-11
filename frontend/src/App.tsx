@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from "./router";
 import NavBar from "./components/NavBar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { useAuth } from "./context/authContext";
+import AboutPage from "./pages/AboutPage";
+import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
 import MyHouseholdPage from "./pages/MyHouseholdPage";
 import NoticeDetailsPage from "./pages/NoticeDetailsPage";
@@ -18,7 +20,7 @@ import StaffAccommodationPage from "./pages/StaffAccommodationPage";
 
 export default function App() {
   const { user, loading } = useAuth();
-  const home = !user ? ROUTES.login : user.role === "staff" ? ROUTES.staffHome : ROUTES.household;
+  const home = !user ? ROUTES.home : user.role === "staff" ? ROUTES.staffHome : ROUTES.household;
 
   return (
     <>
@@ -28,6 +30,8 @@ export default function App() {
           <p className="muted">Loading...</p>
         ) : (
           <Routes>
+            <Route path={ROUTES.home} element={user ? <Navigate to={home} replace /> : <LandingPage />} />
+            <Route path={ROUTES.about} element={<AboutPage />} />
             <Route path={ROUTES.login} element={<LoginPage />} />
             <Route path={ROUTES.signup} element={<SignUpPage />} />
 

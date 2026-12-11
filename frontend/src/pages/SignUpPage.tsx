@@ -43,15 +43,24 @@ export default function SignUpPage() {
   }
 
   return (
-    <section className="card">
+    <section className="card signup-card">
       <h1>Create a household account</h1>
+      <p className="muted lead">
+        You become the first member and account holder. You can add the rest of your household after signing up.
+      </p>
       <form onSubmit={handleSubmit}>
-        <h2>Your details</h2>
-        <MemberFields value={member} errors={errors.fields} onChange={setMember} />
-        <h2>Login</h2>
-        <CredentialFields value={creds} errors={errors.fields} onChange={setCreds} newPassword />
-        <h2>Household address</h2>
-        <HouseholdFields value={household} zones={zones} errors={errors.fields} onChange={setHousehold} />
+        <fieldset className="form-step">
+          <legend><span className="step-num" aria-hidden="true">1</span>Your details</legend>
+          <MemberFields value={member} errors={errors.fields} onChange={setMember} />
+        </fieldset>
+        <fieldset className="form-step">
+          <legend><span className="step-num" aria-hidden="true">2</span>Login</legend>
+          <CredentialFields value={creds} errors={errors.fields} onChange={setCreds} newPassword />
+        </fieldset>
+        <fieldset className="form-step">
+          <legend><span className="step-num" aria-hidden="true">3</span>Household address</legend>
+          <HouseholdFields value={household} zones={zones} errors={errors.fields} onChange={setHousehold} />
+        </fieldset>
         {errors.message && <p className="error">{errors.message}</p>}
         <button type="submit" disabled={busy}>
           {busy ? "Creating..." : "Create account"}
