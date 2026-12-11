@@ -123,7 +123,7 @@ export default function AboutPage() {
           <dl className="project-facts">
             <div><dt>Users</dt><dd>Households &amp; staff</dd></div>
             <div><dt>Stack</dt><dd>React · Django · MySQL</dd></div>
-            <div><dt>Database</dt><dd>15 relations, 3 procedures</dd></div>
+            <div><dt>Database</dt><dd>13 relations, 3 procedures</dd></div>
           </dl>
         </div>
       </section>
